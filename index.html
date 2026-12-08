@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>แบบฟอร์มความยินยอม · Consent Form</title>
+<style>
+  :root {
+    --ink: #111418; --muted: #6b7280; --line: #e5e7eb; --soft: #f6f7f9;
+    --accent: #111418; --ok: #16a34a; --err: #dc2626;
+    --ease: cubic-bezier(.22, 1, .36, 1);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: #fff; color: var(--ink);
+    font: 16px/1.65 system-ui, "Leelawadee UI", "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  main { max-width: 640px; margin: 0 auto; padding: 64px 24px 96px; }
+
+  /* entrance: each block rises in, one after another */
+  .rise { opacity: 0; transform: translateY(14px); animation: rise .7s var(--ease) forwards; }
+  @keyframes rise { to { opacity: 1; transform: none; } }
+
+  .eyebrow { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  h1 { font-size: 30px; line-height: 1.25; font-weight: 650; margin: 8px 0 12px; letter-spacing: -.01em; }
+  .lead { color: var(--muted); margin: 0 0 40px; }
+
+  .lead { margin-bottom: 24px; }
+  .team { margin: 0 0 40px; padding: 18px 20px; border: 1px solid var(--line); border-radius: 14px; }
+  .team h2 { margin: 0; }
+  .team ul { list-style: none; margin: 10px 0 8px; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 2px 16px; font-size: 15px; }
+  .team p { margin: 0; color: var(--muted); font-size: 14px; }
+  .team a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--line); }
+  @media (max-width: 480px) { .team ul { grid-template-columns: 1fr; } }
+  section { padding: 28px 0; border-top: 1px solid var(--line); }
+  h2 { font-size: 15px; font-weight: 600; margin: 0 0 14px; }
+  h2 small { font-weight: 400; color: var(--muted); margin-left: 6px; }
+  .notice p { margin: 0 0 10px; color: #374151; font-size: 15px; }
+  .notice ul { margin: 0; padding-left: 20px; color: #374151; font-size: 15px; }
+  .notice li { margin: 4px 0; }
+
+  /* text fields: underline grows from the left on focus */
+  .field { position: relative; margin: 0 0 22px; }
+  .field label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+  .signname { margin: 18px 0 0; text-align: center; }
+  .signname input { text-align: center; }
+  .field select { appearance: none; cursor: pointer;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%236b7280' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 4px center; }
+  .field select:invalid { color: #9ca3af; }
+  .field input, .field select {
+    width: 100%; border: 0; border-bottom: 1px solid var(--line); padding: 8px 0;
+    font: inherit; color: var(--ink); background: transparent; outline: none; border-radius: 0;
+  }
+  .field::after {
+    content: ""; position: absolute; left: 0; bottom: 0; height: 2px; width: 100%;
+    background: var(--accent); transform: scaleX(0); transform-origin: left;
+    transition: transform .45s var(--ease);
+  }
+  .field:focus-within::after { transform: scaleX(1); }
+
+  /* consent checkboxes */
+  .check {
+    display: flex; gap: 14px; align-items: flex-start; padding: 14px 16px; margin: 0 0 10px;
+    border: 1px solid var(--line); border-radius: 12px; cursor: pointer;
+    transition: border-color .3s, background .3s, transform .2s var(--ease);
+  }
+  .check:hover { border-color: #cbd0d6; }
+  .check:active { transform: scale(.995); }
+  .check input { position: absolute; opacity: 0; pointer-events: none; }
+  .box {
+    flex: none; width: 22px; height: 22px; margin-top: 2px; border-radius: 7px;
+    border: 1.5px solid #c4c9d0; display: grid; place-items: center;
+    transition: background .3s var(--ease), border-color .3s;
+  }
+  .box svg { width: 14px; height: 14px; stroke: #fff; stroke-width: 3; fill: none;
+    stroke-dasharray: 20; stroke-dashoffset: 20; transition: stroke-dashoffset .35s var(--ease) .05s; }
+  .check input:checked + .box { background: var(--accent); border-color: var(--accent); }
+  .check input:checked + .box svg { stroke-dashoffset: 0; }
+  .check input:focus-visible + .box { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .check:has(input:checked) { border-color: var(--ink); background: var(--soft); }
+  .check .t { font-size: 15px; }
+  .check .t small { display: block; color: var(--muted); font-size: 13px; }
+  .req { color: var(--err); }
+
+  /* signature pad */
+  .pad-wrap { position: relative; border: 1px solid var(--line); border-radius: 14px; background: var(--soft);
+    transition: border-color .3s, box-shadow .3s; }
+  .pad-wrap.active { border-color: var(--ink); box-shadow: 0 6px 24px rgba(17,20,24,.06); }
+  canvas { display: block; width: 100%; height: 200px; touch-action: none; cursor: crosshair; border-radius: 14px; }
+  .pad-hint { position: absolute; inset: 0; display: grid; place-items: center; color: #9ca3af;
+    pointer-events: none; transition: opacity .4s; }
+  .pad-wrap.signed .pad-hint { opacity: 0; }
+  .pad-line { position: absolute; left: 24px; right: 24px; bottom: 44px; border-bottom: 1px dashed #d1d5db; pointer-events: none; }
+  .pad-tools { display: flex; justify-content: space-between; align-items: center; margin-top: 10px;
+    font-size: 13px; color: var(--muted); }
+
+  button { font: inherit; cursor: pointer; }
+  .ghost { border: 0; background: none; color: var(--muted); padding: 4px 8px; border-radius: 8px; transition: color .2s, background .2s; }
+  .ghost:hover { color: var(--ink); background: var(--soft); }
+
+  .submit {
+    width: 100%; margin-top: 32px; padding: 16px; border: 0; border-radius: 14px;
+    background: var(--ink); color: #fff; font-weight: 600; letter-spacing: .01em;
+    transition: transform .25s var(--ease), box-shadow .25s, opacity .25s;
+  }
+  .submit:hover { transform: translateY(-1px); box-shadow: 0 10px 30px rgba(17,20,24,.18); }
+  .submit:active { transform: translateY(0) scale(.99); }
+  .submit:disabled { opacity: .5; cursor: wait; transform: none; box-shadow: none; }
+
+  .error { color: var(--err); font-size: 14px; min-height: 22px; margin-top: 12px; text-align: center; }
+  .shake { animation: shake .4s var(--ease); }
+  @keyframes shake { 20%,60% { transform: translateX(-6px); } 40%,80% { transform: translateX(6px); } }
+
+  /* done screen */
+  .done { display: none; text-align: center; padding-top: 18vh; }
+  .done.show { display: block; }
+  .done svg { width: 76px; height: 76px; }
+  .done circle { fill: none; stroke: var(--ok); stroke-width: 2; stroke-dasharray: 220; stroke-dashoffset: 220;
+    animation: draw .8s var(--ease) forwards; }
+  .done path { fill: none; stroke: var(--ok); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round;
+    stroke-dasharray: 50; stroke-dashoffset: 50; animation: draw .5s var(--ease) .55s forwards; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  .fade-out { animation: fadeOut .4s var(--ease) forwards; }
+  @keyframes fadeOut { to { opacity: 0; transform: translateY(-10px); } }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <form id="form" novalidate>
+    <div class="rise" style="animation-delay:.05s">
+      <div class="eyebrow">PDPA · Consent Form</div>
+      <h1>แบบสอบถามการให้สิทธิและความยินยอมในการเก็บ ใช้ และเปิดเผยข้อมูลส่วนบุคคล</h1>
+      <p class="lead">Data rights and consent questionnaire<br>
+        ใช้ในการทำวิจัยศึกษาปัญหาภัยอันตรายในโลกอินเทอร์เน็ต<br>
+        หัวข้อ <b>“ความปลอดภัยและอันตรายในการเข้าถึงข้อมูลผู้ใช้”</b><br>
+        โปรเจกเพื่อการแข่งขัน <b>Elemental Hackathon</b> โดย Passion Seed X The Next Decade</p>
+      <div class="team">
+        <h2>ติดต่อทีมวิจัย</h2>
+        <ul>
+          <li>นายกฤตภาส เทพธรณี</li>
+          <li>นายเดชาธร ไทยทักษ์</li>
+          <li>นายพลวัต ทะนะทาดา</li>
+          <li>นายพรพิพัฒ เจียรสถิต</li>
+        </ul>
+        <p>โรงเรียนเบญจมราชูทิศ จังหวัดจันทบุรี · <a href="tel:0645591053">064-559-1053</a></p>
+      </div>
+    </div>
+
+    <section class="notice rise" style="animation-delay:.15s">
+      <h2>การเก็บและใช้ข้อมูลส่วนบุคคล <small>ตาม พ.ร.บ. คุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562</small></h2>
+      <p>ทีมผู้วิจัยขอเก็บข้อมูลจากการสัมภาษณ์ของท่าน เพื่อใช้ในงานวิจัยและการพัฒนาแอปพลิเคชันของโปรเจกนี้เท่านั้น</p>
+      <ul>
+        <li><b>ข้อมูลที่เก็บ:</b> ช่วงอายุ อาชีพ คำตอบจากการสัมภาษณ์ และเสียง / วิดีโอ <u>ไม่มีการเก็บชื่อหรือข้อมูลที่ระบุตัวตนไว้กับคำตอบ</u></li>
+        <li><b>ชื่อและลายมือชื่อ:</b> ใช้เป็นหลักฐานการให้ความยินยอมเท่านั้น และเก็บแยกจากข้อมูลวิจัย ไม่สามารถจับคู่กันได้</li>
+        <li><b>วัตถุประสงค์:</b> เพื่อศึกษาความปลอดภัยและอันตรายในการเข้าถึงข้อมูลผู้ใช้บนอินเทอร์เน็ต และนำผลไปออกแบบแอปพลิเคชัน โดยไม่ระบุตัวตนของท่าน</li>
+        <li><b>ระยะเวลาเก็บ:</b> ข้อมูลทั้งหมดจะถูก<b>ทำลายภายใน 1 เดือน</b>นับจากวันที่สัมภาษณ์</li>
+        <li><b>ผู้เข้าถึงข้อมูล:</b> ข้อมูลทั้งหมดจะเข้าถึงได้<b>เฉพาะทีมผู้วิจัยของโปรเจกนี้เท่านั้น</b> จะไม่เปิดเผยหรือส่งต่อแก่บุคคลภายนอก</li>
+        <li><b>คลิปเสียงและวิดีโอ:</b> ใช้เป็นหลักฐานว่ามีการสัมภาษณ์จริงเท่านั้น <b>จะไม่ถูกนำไปเผยแพร่หรือแสดงที่ใดทั้งสิ้น</b></li>
+        <li><b>สิทธิของท่าน:</b> การเข้าร่วมเป็นไปโดยสมัครใจ ท่านปฏิเสธการตอบคำถามใดก็ได้ และขอลบข้อมูลหรือถอนความยินยอมได้ทุกเมื่อ โดยไม่มีผลเสียใด ๆ</li>
+      </ul>
+    </section>
+
+    <section class="rise" style="animation-delay:.25s">
+      <h2>ข้อมูลผู้ให้สัมภาษณ์ <small>ไม่ระบุตัวตน · anonymous</small></h2>
+      <div class="field">
+        <label for="age">ช่วงอายุ · Age <span class="req">*</span></label>
+        <select id="age" required>
+          <option value="" selected disabled>เลือกช่วงอายุ</option>
+          <option value="18-24">18–24 ปี</option>
+          <option value="25-34">25–34 ปี</option>
+          <option value="35-44">35–44 ปี</option>
+          <option value="45-59">45–59 ปี</option>
+          <option value="60+">60 ปีขึ้นไป</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="job">อาชีพ · Occupation <span class="req">*</span></label>
+        <input id="job" maxlength="100" placeholder="เช่น นักเรียน, พนักงานบริษัท, ค้าขาย" required>
+      </div>
+    </section>
+
+    <section class="rise" style="animation-delay:.35s">
+      <h2>ความยินยอม</h2>
+      <label class="check">
+        <input type="checkbox" id="agree_interview">
+        <span class="box"><svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3L13 4.5"/></svg></span>
+        <span class="t">ข้าพเจ้ายินยอมเข้าร่วมการสัมภาษณ์ และให้เก็บข้อมูลตามที่ระบุข้างต้น <span class="req">*</span>
+          <small>I consent to take part in the interview and to the data use described above.</small></span>
+      </label>
+      <label class="check">
+        <input type="checkbox" id="agree_record">
+        <span class="box"><svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3L13 4.5"/></svg></span>
+        <span class="t">ยินยอมให้บันทึกเสียงระหว่างการสัมภาษณ์
+          <small>I agree to audio recording.</small></span>
+      </label>
+      <label class="check">
+        <input type="checkbox" id="agree_video">
+        <span class="box"><svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3L13 4.5"/></svg></span>
+        <span class="t">ยินยอมให้บันทึกวิดีโอระหว่างการสัมภาษณ์ (เพื่อเป็นหลักฐานการสัมภาษณ์เท่านั้น จะไม่แสดงที่ใดทั้งสิ้น)
+          <small>I agree to video recording. The clip is only proof that the interview took place and will never be shown anywhere.</small></span>
+      </label>
+      <label class="check">
+        <input type="checkbox" id="agree_quote">
+        <span class="box"><svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3L13 4.5"/></svg></span>
+        <span class="t">ยินยอมให้อ้างอิงคำพูดในผลงานวิจัย โดยไม่ระบุชื่อ
+          <small>I agree to be quoted anonymously.</small></span>
+      </label>
+    </section>
+
+    <section class="rise" style="animation-delay:.45s">
+      <h2>ลายมือชื่อ <span class="req">*</span></h2>
+      <div class="pad-wrap" id="padWrap">
+        <canvas id="pad" aria-label="ช่องลงลายมือชื่อ"></canvas>
+        <div class="pad-line"></div>
+        <div class="pad-hint">เซ็นชื่อที่นี่ · Sign here</div>
+      </div>
+      <div class="pad-tools">
+        <span id="today"></span>
+        <button type="button" class="ghost" id="clear">ล้าง · Clear</button>
+      </div>
+      <div class="field signname">
+        <label for="name">( ชื่อ–นามสกุล ตัวบรรจง · Full name ) <span class="req">*</span></label>
+        <input id="name" autocomplete="name" maxlength="200" required>
+      </div>
+
+      <button class="submit" id="submit">ยืนยันและส่ง · Submit</button>
+      <div class="error" id="error" role="alert"></div>
+    </section>
+  </form>
+
+  <div class="done" id="done">
+    <svg viewBox="0 0 76 76"><circle cx="38" cy="38" r="34"/><path d="M24 39l10 9 18-20"/></svg>
+    <h1>ขอบคุณค่ะ / ครับ</h1>
+    <p class="lead">บันทึกความยินยอมเรียบร้อยแล้ว<br>Your consent has been recorded.</p>
+    <button class="ghost" onclick="location.reload()">กรอกแบบฟอร์มใหม่ · New form</button>
+  </div>
+</main>
+
+<script>
+  const $ = id => document.getElementById(id);
+  $('today').textContent = 'วันที่ ' + new Date().toLocaleDateString('th-TH', { dateStyle: 'long' });
+
+  // --- signature pad (mouse, pen, finger) ---
+  const canvas = $('pad'), ctx = canvas.getContext('2d'), wrap = $('padWrap');
+  let drawing = false, signed = false, last = null;
+
+  function resize() {
+    const r = canvas.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+    const keep = signed ? canvas.toDataURL() : null;
+    canvas.width = r.width * dpr; canvas.height = r.height * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.lineCap = ctx.lineJoin = 'round'; ctx.strokeStyle = '#111418';
+    if (keep) { const img = new Image(); img.onload = () => ctx.drawImage(img, 0, 0, r.width, r.height); img.src = keep; }
+  }
+  resize(); addEventListener('resize', resize);
+
+  const pos = e => { const r = canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top, p: e.pressure || .5 }; };
+  canvas.addEventListener('pointerdown', e => {
+    drawing = true; last = pos(e); canvas.setPointerCapture(e.pointerId); wrap.classList.add('active');
+  });
+  canvas.addEventListener('pointermove', e => {
+    if (!drawing) return;
+    const p = pos(e);
+    ctx.lineWidth = 1.4 + p.p * 2.2;
+    ctx.beginPath(); ctx.moveTo(last.x, last.y);
+    ctx.quadraticCurveTo(last.x, last.y, (last.x + p.x) / 2, (last.y + p.y) / 2);
+    ctx.lineTo(p.x, p.y); ctx.stroke();
+    last = p;
+    if (!signed) { signed = true; wrap.classList.add('signed'); }
+  });
+  const stop = () => { drawing = false; wrap.classList.remove('active'); };
+  canvas.addEventListener('pointerup', stop);
+  canvas.addEventListener('pointercancel', stop);
+  $('clear').onclick = () => { ctx.clearRect(0, 0, canvas.width, canvas.height); signed = false; wrap.classList.remove('signed'); };
+
+  // --- submit ---
+  function fail(msg) {
+    const el = $('error'); el.textContent = msg;
+    el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
+  }
+  $('form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const data = {
+      name: $('name').value.trim(),
+      age_range: $('age').value,
+      occupation: $('job').value.trim(),
+      agree_interview: $('agree_interview').checked,
+      agree_record: $('agree_record').checked,
+      agree_video: $('agree_video').checked,
+      agree_quote: $('agree_quote').checked,
+      signature: signed ? canvas.toDataURL('image/png') : ''
+    };
+    if (!data.age_range) { $('age').focus(); return fail('กรุณาเลือกช่วงอายุ'); }
+    if (!data.occupation) { $('job').focus(); return fail('กรุณากรอกอาชีพ'); }
+    if (!data.agree_interview) return fail('กรุณาติ๊กยินยอมเข้าร่วมการสัมภาษณ์');
+    if (!signed) return fail('กรุณาลงลายมือชื่อ');
+    if (!data.name) { $('name').focus(); return fail('กรุณาเขียนชื่อใต้ลายเซ็น'); }
+
+    const btn = $('submit'); btn.disabled = true; btn.textContent = 'กำลังบันทึก…'; $('error').textContent = '';
+    try {
+      const res = await fetch('/api/consent', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+      const out = await res.json();
+      if (!res.ok) throw new Error(out.error || 'บันทึกไม่สำเร็จ');
+      $('form').classList.add('fade-out');
+      setTimeout(() => { $('form').style.display = 'none'; $('done').classList.add('show'); scrollTo(0, 0); }, 400);
+    } catch (err) {
+      fail(err.message === 'Failed to fetch' ? 'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้' : err.message);
+      btn.disabled = false; btn.textContent = 'ยืนยันและส่ง · Submit';
+    }
+  });
+</script>
+</body>
+</html>

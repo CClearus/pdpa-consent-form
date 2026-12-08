@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>ข้อมูลที่เก็บ · Data viewer</title>
+<style>
+  :root {
+    --ink: #111418; --muted: #6b7280; --line: #e5e7eb; --soft: #f6f7f9; --err: #dc2626;
+    --ease: cubic-bezier(.22, 1, .36, 1);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #fff; color: var(--ink);
+    font: 15px/1.6 system-ui, "Leelawadee UI", "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; }
+  main { max-width: 1080px; margin: 0 auto; padding: 56px 28px 96px; }
+  .rise { opacity: 0; transform: translateY(14px); animation: rise .7s var(--ease) forwards; }
+  @keyframes rise { to { opacity: 1; transform: none; } }
+  .eyebrow { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  button { font: inherit; cursor: pointer; }
+  .ghost { border: 0; background: none; color: var(--muted); padding: 4px 8px; border-radius: 8px; transition: color .2s, background .2s; }
+  .ghost:hover { color: var(--ink); background: var(--soft); }
+
+  /* login */
+  .login { max-width: 360px; margin: 22vh auto 0; text-align: center; }
+  .login h1 { font-size: 26px; font-weight: 650; margin: 8px 0 28px; }
+  .login input { width: 100%; border: 0; border-bottom: 1px solid var(--line); padding: 10px 0; font: inherit;
+    text-align: center; outline: none; transition: border-color .3s; }
+  .login input:focus { border-color: var(--ink); }
+  .solid { margin-top: 24px; width: 100%; padding: 14px; border: 0; border-radius: 14px; background: var(--ink); color: #fff;
+    font-weight: 600; transition: transform .25s var(--ease), box-shadow .25s; }
+  .solid:hover { transform: translateY(-1px); box-shadow: 0 10px 30px rgba(17,20,24,.18); }
+  .err { color: var(--err); min-height: 22px; margin-top: 12px; font-size: 14px; }
+
+  /* headline: the promise, in numbers */
+  .head { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; flex-wrap: wrap; }
+  .big { font-size: clamp(56px, 9vw, 112px); font-weight: 700; line-height: .95; letter-spacing: -.04em; margin: 10px 0 0; }
+  .big small { display: block; font-size: 17px; font-weight: 500; letter-spacing: 0; color: var(--muted); margin-top: 14px; }
+  .head-tools { display: flex; gap: 4px; }
+
+  /* the 30-day strip: left edge = destroyed, right edge = today */
+  .strip { margin: 56px 0 8px; }
+  .days { display: grid; grid-template-columns: repeat(30, 1fr); gap: 4px; align-items: end; height: 120px;
+    border-bottom: 1px solid var(--ink); }
+  .day { display: flex; flex-direction: column-reverse; align-items: center; gap: 3px; padding-bottom: 6px; height: 100%; position: relative; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--ink); transform: scale(0);
+    animation: pop .5s var(--ease) forwards; }
+  @keyframes pop { to { transform: scale(1); } }
+  .day .n { font-size: 11px; color: var(--ink); font-weight: 600; }
+  .day:hover::after { content: attr(data-tip); position: absolute; bottom: calc(100% + 4px); white-space: nowrap; font-size: 12px;
+    background: var(--ink); color: #fff; padding: 3px 8px; border-radius: 6px; }
+  .scale { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-top: 8px; }
+  .scale b { color: var(--err); font-weight: 600; }
+
+  /* two halves that never touch */
+  .split { display: grid; grid-template-columns: 1fr auto 1.25fr; gap: 40px; margin-top: 64px; }
+  .wall { width: 1px; background: repeating-linear-gradient(var(--line) 0 6px, transparent 6px 12px); position: relative; }
+  .wall span { position: absolute; top: 40%; left: 50%; transform: translate(-50%, -50%) rotate(-90deg); white-space: nowrap;
+    background: #fff; padding: 0 10px; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  h2 { font-size: 13px; font-weight: 600; margin: 0 0 4px; }
+  .sub { color: var(--muted); font-size: 13px; margin: 0 0 22px; }
+
+  .ages { display: grid; gap: 10px; margin-bottom: 32px; }
+  .age { display: grid; grid-template-columns: 64px 1fr 28px; gap: 12px; align-items: center; font-size: 13px; }
+  .bar { height: 8px; background: var(--soft); border-radius: 99px; overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 0; background: var(--ink); border-radius: 99px; transition: width 1s var(--ease); }
+  .age b { text-align: right; font-weight: 600; }
+
+  .rows { border-top: 1px solid var(--line); }
+  .row { display: grid; grid-template-columns: 70px 76px 1fr; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line);
+    font-size: 14px; transition: opacity .3s; }
+  .row .d { color: var(--muted); font-variant-numeric: tabular-nums; font-size: 13px; }
+
+  .sigs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 160px), 1fr)); gap: 14px; }
+  .sig { border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px 14px; transition: transform .3s var(--ease), box-shadow .3s; }
+  .sig:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(17,20,24,.07); }
+  .sig img { display: block; width: 100%; height: 88px; object-fit: contain; border-bottom: 1px dashed #d1d5db; margin-bottom: 8px; }
+  .sig .nm { text-align: center; font-size: 14px; }
+  .sig .meta { display: flex; justify-content: space-between; margin-top: 10px; font-size: 12px; color: var(--muted); }
+  .marks { display: flex; gap: 4px; }
+  .marks span { border: 1px solid var(--line); border-radius: 6px; padding: 0 6px; }
+  .marks span.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+
+  .empty { color: var(--muted); font-size: 14px; padding: 18px 0; }
+  .danger { margin-top: 72px; padding-top: 24px; border-top: 1px solid var(--line); display: flex; justify-content: space-between;
+    align-items: center; gap: 16px; flex-wrap: wrap; color: var(--muted); font-size: 13px; }
+  .danger button { border: 1px solid var(--err); color: var(--err); background: #fff; border-radius: 12px; padding: 9px 16px;
+    transition: background .2s, color .2s; }
+  .danger button:hover { background: var(--err); color: #fff; }
+
+  @media (max-width: 820px) {
+    .split { grid-template-columns: 1fr; gap: 48px; }
+    .wall { width: 100%; height: 1px; background: repeating-linear-gradient(90deg, var(--line) 0 6px, transparent 6px 12px); }
+    .wall span { transform: translate(-50%, -50%); top: 50%; }
+    .days { height: 90px; gap: 2px; } .dot { width: 6px; height: 6px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; }
+  }
+</style>
+</head>
+<body>
+<main id="app"></main>
+
+<script>
+const app = document.getElementById('app');
+const DAY = 864e5, KEEP = 30;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const th = d => new Date(d).toLocaleDateString('th-TH', { day: 'numeric', month: 'short' });
+// ink fades as a record nears its 30-day delete date
+const ink = (date, now) => (0.25 + 0.75 * Math.max(0, KEEP - (now - new Date(date)) / DAY) / KEEP).toFixed(2);
+
+function loginView(msg = '') {
+  app.innerHTML = `<form class="login rise" id="lf">
+      <div class="eyebrow">Research team only</div>
+      <h1>ดูข้อมูลที่เก็บ</h1>
+      <input type="password" id="pw" placeholder="รหัสผ่าน · Password" autocomplete="current-password" autofocus>
+      <button class="solid">เข้าสู่ระบบ</button>
+      <div class="err" role="alert">${esc(msg)}</div>
+    </form>`;
+  document.getElementById('lf').onsubmit = async e => {
+    e.preventDefault();
+    const r = await fetch('/api/login', { method: 'POST', body: JSON.stringify({ password: document.getElementById('pw').value }) });
+    if (r.ok) return load();
+    loginView((await r.json().catch(() => ({}))).error || 'เข้าสู่ระบบไม่สำเร็จ');
+  };
+}
+
+async function load() {
+  const r = await fetch('/api/data');
+  if (r.status === 401) return loginView();
+  render(await r.json());
+}
+
+function render({ now, participants: P, signatures: S }) {
+  now = new Date(now);
+  // days until the oldest record is destroyed
+  const oldest = S.length ? new Date(S[S.length - 1].created_at) : null;
+  const left = oldest ? Math.max(0, Math.ceil(KEEP - (now - oldest) / DAY)) : null;
+
+  // strip: column 0 = 29 days ago, column 29 = today
+  const cols = Array.from({ length: KEEP }, () => 0);
+  S.forEach(s => { const age = Math.floor((now - new Date(s.created_at)) / DAY); if (age < KEEP) cols[KEEP - 1 - age]++; });
+  let k = 0;
+  const strip = cols.map((n, i) => {
+    const date = new Date(now - (KEEP - 1 - i) * DAY);
+    const dots = Array.from({ length: Math.min(n, 9) }, () => `<i class="dot" style="animation-delay:${.3 + (k++) * .03}s;opacity:${(0.25 + 0.75 * (i + 1) / KEEP).toFixed(2)}"></i>`).join('');
+    return `<div class="day" data-tip="${th(date)} · ${n} คน">${n > 9 ? `<span class="n">${n}</span>` : ''}${dots}</div>`;
+  }).join('');
+
+  const AGES = ['18-24', '25-34', '35-44', '45-59', '60+'];
+  const ageN = AGES.map(a => P.filter(p => p.age_range === a).length);
+  const max = Math.max(1, ...ageN);
+
+  app.innerHTML = `
+    <div class="head rise">
+      <div>
+        <div class="eyebrow">Research data</div>
+        <p class="big">${S.length} คน<small>${left === null ? 'ยังไม่มีข้อมูล' : `ข้อมูลชุดแรกจะถูกลบในอีก <b>${left} วัน</b> · ลบอัตโนมัติเมื่อครบ ${KEEP} วัน`}</small></p>
+      </div>
+      <div class="head-tools">
+        <button class="ghost" id="csv">ดาวน์โหลด CSV</button>
+        <button class="ghost" id="reload">รีเฟรช</button>
+      </div>
+    </div>
+
+    <div class="strip rise" style="animation-delay:.1s">
+      <div class="days">${strip}</div>
+      <div class="scale"><b>← ถูกลบ</b><span>15 วัน</span><span>วันนี้</span></div>
+    </div>
+
+    <div class="split">
+      <div class="rise" style="animation-delay:.2s">
+        <h2>ข้อมูลวิจัย</h2>
+        <p class="sub">ช่วงอายุและอาชีพ ไม่มีชื่อ · ${P.length} รายการ</p>
+        <div class="ages">${AGES.map((a, i) => `<div class="age"><span>${a}</span><div class="bar"><i data-w="${ageN[i] / max * 100}"></i></div><b>${ageN[i]}</b></div>`).join('')}</div>
+        <div class="rows">${P.length ? P.map(p => `<div class="row" style="opacity:${ink(p.day, now)}"><span class="d">${th(p.day)}</span><span>${esc(p.age_range)}</span><span>${esc(p.occupation)}</span></div>`).join('') : '<div class="empty">ยังไม่มีข้อมูล</div>'}</div>
+      </div>
+
+      <div class="wall"><span>ไม่เชื่อมโยงกัน · no link</span></div>
+
+      <div class="rise" style="animation-delay:.3s">
+        <h2>หลักฐานความยินยอม</h2>
+        <p class="sub">ชื่อและลายมือชื่อ เก็บแยก จับคู่กับข้อมูลวิจัยไม่ได้</p>
+        <div class="sigs">${S.length ? S.map(s => `
+          <div class="sig" style="opacity:${ink(s.created_at, now)}">
+            <img src="${s.signature}" alt="ลายมือชื่อ ${esc(s.name)}">
+            <div class="nm">( ${esc(s.name)} )</div>
+            <div class="meta"><span>${th(s.created_at)}</span>
+              <span class="marks" title="สัมภาษณ์ · เสียง · วิดีโอ · อ้างอิงคำพูด">
+                ${[['สัมภาษณ์', s.agree_interview], ['เสียง', s.agree_record], ['วิดีโอ', s.agree_video], ['อ้างอิง', s.agree_quote]]
+                  .map(([t, on]) => `<span class="${on ? 'on' : ''}">${t}</span>`).join('')}
+              </span></div>
+          </div>`).join('') : '<div class="empty">ยังไม่มีข้อมูล</div>'}</div>
+      </div>
+    </div>
+
+    <div class="danger">
+      <span>ลบข้อมูลทั้งหมดทันที (ไม่ต้องรอครบ ${KEEP} วัน) · กู้คืนไม่ได้</span>
+      <button id="wipe">ลบข้อมูลทั้งหมด</button>
+    </div>`;
+
+  requestAnimationFrame(() => setTimeout(() => document.querySelectorAll('.bar i').forEach(b => b.style.width = b.dataset.w + '%'), 300));
+  document.getElementById('reload').onclick = load;
+  document.getElementById('csv').onclick = () => {
+    const cell = v => `"${String(v).replace(/"/g, '""')}"`;
+    const csv = '﻿day,age_range,occupation\n' + P.map(p => [p.day, p.age_range, p.occupation].map(cell).join(',')).join('\n');
+    const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([csv], { type: 'text/csv' })), download: 'research-data.csv' });
+    a.click(); URL.revokeObjectURL(a.href);
+  };
+  document.getElementById('wipe').onclick = async () => {
+    if (prompt('พิมพ์คำว่า ลบ เพื่อยืนยันการลบข้อมูลทั้งหมด') !== 'ลบ') return;
+    await fetch('/api/data/delete-all', { method: 'POST' });
+    load();
+  };
+}
+
+load();
+</script>
+</body>
+</html>

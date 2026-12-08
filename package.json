@@ -1,0 +1,9 @@
+{
+  "name": "pdpa-consent-form",
+  "version": "1.0.0",
+  "private": true,
+  "description": "PDPA consent form for interview research (Elemental Hackathon)",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=22.13" }
+}

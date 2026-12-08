@@ -1,0 +1,6 @@
+# real people's data: never commit
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+node_modules/
